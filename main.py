@@ -1,18 +1,25 @@
-from fastapi import FastAPI
+from fastapi import FastAPI , Depends
+import uvicorn
 from src.controller import user_controller
-# from controller.user_controller import router
+import logging
+from src.config.app_logger import app_logger
+app_logger()
 
-# Create FastAPI app instance
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="Chat Room Server - Basic Version",
-    description="Simple backend with authentication (signup/login)",
+    description="Backend with authentication (signup/login)",
     version="1.0.0"
+
 )
 
-# Include authentication routes
 app.include_router(user_controller.router)
 
-# Root endpoint for quick check
 @app.get("/")
 def root():
+    logger.debug("Controller method reached")
     return {"message": "Chat Room Server is running"}
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", reload=True)
