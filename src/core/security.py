@@ -6,26 +6,16 @@ from jose import JWTError , jwt
 import logging
 logger = logging.getLogger(__name__)
 import bcrypt
+import os 
+from dotenv import load_dotenv
 
-
-# user database
-
-user_db = {}
-
-# password table to store hash  
-
-# password_table = {
-#     {"username" : "sarthak1480" , "hash_password" : ""},
-#     {"username" : "test1480" , "hash_password" : ""}
-# }
-
-
+load_dotenv()
 # JWT config
 
-SECRET_KEY = "supersecretkey"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE = 30 # will expire after 30
-
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM")
+ACCESS_TOKEN_EXPIRE = os.getenv("ACCESS_TOKEN_EXPIRE")
+user_db = {}
 # pwd_context = CryptContext(schemes=["bcrypt"] , deprecated = "auto") 
 salt = bcrypt.gensalt()
 
@@ -51,7 +41,12 @@ def password_verify(plain_password:str ,  hash_password:str) -> bool:  # compari
     - hash_password : hash password 
     """
     logger.info("verifying password...")
-    pass
+    password_match = bcrypt.checkpw(plain_password , hash_password)
+    if password_match is True:
+        print("\n\npassword matched...")
+        return True
+    return False
+    # pass
     # return pwd_context.verify(plain_password , hash_password)
 
 
@@ -59,18 +54,33 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
 
     to_encode = data.copy()
     logger.info("copying the data to encode...")
-    if expires_delta is None:
+    if expires_delta is None: # if expire time does not recieve
         expires_delta = timedelta(minutes=ACCESS_TOKEN_EXPIRE)
     elif isinstance(expires_delta, int):  # if expire delta is not int 
         expires_delta = timedelta(minutes=expires_delta)
-    expire = datetime.now(timezone.utc) + expires_delta
+    print(f"type of datetime.now(timezone.utc) :   {type(datetime.now(timezone.utc))}")
+    print(f"type of + expires_delta : {type(expires_delta)}")
+    expire = str(datetime.now(timezone.utc)) + expires_delta
+
+    # decoding expiry time
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM) # encoding the token
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, ALGORITHM) # encoding the token
     print("token created : " , encoded_jwt)
     logger.info("Authentication token has been generated successfully... ")
     # logger.info("this is encoded_token : ", encoded_jwt)
     return encoded_jwt
 
+def decode_access_token(auth_token: str):
+
+    try:
+        decoded_payload = jwt.decode(auth_token , SECRET_KEY , ALGORITHM)
+        print("Decoded JWT payload:")
+        print(decoded_payload)
+        return True
+    except JWTError as e:
+        print(f"Error decoding JWT: {e}")
+        jwt.decode
+    # pass
 
 def check_user_in_db(username: str) -> bool:
     if username in user_db:

@@ -2,9 +2,10 @@
 
 from datetime import datetime , timedelta
 import json
-from ..core.security import password_hashing , password_verify , create_access_token , check_user_in_db , user_db , ACCESS_TOKEN_EXPIRE
+import os
+from ..core.security import password_hashing , password_verify , create_access_token , check_user_in_db , user_db ,decode_access_token , ACCESS_TOKEN_EXPIRE
 from ..models.user_modles import UserCreate , Token
-
+from fastapi import HTTPException
 import logging
 logger = logging.getLogger(__name__)
 # class UserData:
@@ -27,12 +28,18 @@ def Register(username: str , password: str):
     return False
 
 def login(user:UserCreate):
+    user_exist = check_user_in_db(user.username)
+    if user_exist is False:
+           raise HTTPException(status_code = 400 , detail = "user does not exist , register yourself first.")
+    print("user is registerd...")
     stored_hash = user_db.get(user.username)
-    password_verification = password_verify(user.password , stored_hash)
+    password_verification = password_verify(str(user.password).encode('utf-8') , stored_hash) # calling the verification 
+    if password_verification is False:
+        raise HTTPException(status_code = 400 , detail = "password is incorrect")
     auth_token = create_access_token(
-            data = {"sub" : user.username},
-            expires_delta = ACCESS_TOKEN_EXPIRE
-        )
-    return Token(access_token =auth_token )
-
-
+                    data = {"sub" : user.username},
+                    expires_delta = ACCESS_TOKEN_EXPIRE
+                )
+    print(f"this is auth_token : {auth_token}" )
+    user_db[user.username] =  auth_token
+    return auth_token

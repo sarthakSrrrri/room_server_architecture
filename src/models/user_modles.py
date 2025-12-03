@@ -12,3 +12,9 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
+    # class Setting:
+    #     file = ".env"
+
+class LoginResponceBody(BaseModel):
+    messege : str
+    

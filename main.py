@@ -2,6 +2,7 @@ from fastapi import FastAPI , Depends
 import uvicorn
 from src.controller import user_controller
 import logging
+from src.core.security import user_db
 from src.config.app_logger import app_logger
 app_logger()
 
@@ -16,10 +17,11 @@ app = FastAPI(
 
 app.include_router(user_controller.router)
 
-@app.get("/")
+@app.get("/auth/user")
 def root():
+    # print(""user_db)
     logger.debug("Controller method reached")
-    return {"message": "Chat Room Server is running"}
+    return {"user_data": user_db}
 
 if __name__ == "__main__":
     uvicorn.run("main:app", reload=True)

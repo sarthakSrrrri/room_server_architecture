@@ -18,3 +18,6 @@ class Room(BaseModel):
     created_by: str
     members: List[str] = []
     messages: List[Message] = []
+
+class RoomToken(BaseModel):
+    pass

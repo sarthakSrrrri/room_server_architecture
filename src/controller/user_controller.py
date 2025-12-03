@@ -1,5 +1,5 @@
 import json
-from ..models.user_modles import UserCreate
+from ..models.user_modles import LoginResponceBody, UserCreate
 from ..services.user_auth import Register , login
 from fastapi import APIRouter , HTTPException , status
 
@@ -15,10 +15,11 @@ def register(user: UserCreate):
         return json.dumps({"messege"  : "New user created successfully."})
     return HTTPException(status_code = 400 , detail = "User already exist")
 
-@router.post("/login")
+@router.post("/login" ,  response_model = LoginResponceBody)
 def login_user(user: UserCreate):
-    result = login(user)
-    if result:
-        return json.dumps({"messege"  : "login successfull."})
+    token = login(user)
+    if token:
+        return {"messege"  : "login successfull.",
+                "token" : token}
     return HTTPException(status_code = 400)
- 
+    
